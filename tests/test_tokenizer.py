@@ -98,3 +98,23 @@ def test_tokenize_string_with_escaped_quote():
 def test_invalid_number():
     with pytest.raises(ValueError, match="invalid number"):
         tokenize("SELECT 12.3.4;")
+
+
+def test_tokenize_order_limit_and_star():
+    sql = "SELECT * FROM students ORDER BY name DESC LIMIT 5;"
+
+    expected = [
+        Token("KEYWORD", "SELECT"),
+        Token("SYMBOL", "*"),
+        Token("KEYWORD", "FROM"),
+        Token("IDENTIFIER", "students"),
+        Token("KEYWORD", "ORDER"),
+        Token("KEYWORD", "BY"),
+        Token("IDENTIFIER", "name"),
+        Token("KEYWORD", "DESC"),
+        Token("KEYWORD", "LIMIT"),
+        Token("NUMBER", "5"),
+        Token("SYMBOL", ";"),
+    ]
+
+    assert tokenize(sql) == expected
