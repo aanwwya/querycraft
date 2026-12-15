@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from engine.ast_nodes import CreateTable, Delete, Insert, Update
 from engine.errors import SqlSyntaxError
 from engine.executor import QueryResult, execute_plan
+from engine.index import IndexManager
 from engine.parser import ParseError, parse
 from engine.planner import plan_statement
 from engine.storage import JsonStorage, Storage, Table
@@ -12,6 +14,8 @@ from engine.storage import JsonStorage, Storage, Table
 class Database:
     def __init__(self, storage: Storage) -> None:
         self._storage = storage
+        self._indexes = IndexManager(storage)
+        self._indexes.rebuild_all()
 
     @classmethod
     def from_data_dir(cls, data_dir: str | Path) -> Database:
@@ -28,7 +32,12 @@ class Database:
             raise SqlSyntaxError(str(error)) from error
 
         plan = plan_statement(statement, self._storage)
-        return execute_plan(plan, self._storage)
+        result = execute_plan(plan, self._storage, self._indexes)
+
+        if isinstance(statement, (CreateTable, Insert, Update, Delete)):
+            self._indexes.refresh(statement.table)
+
+        return result
 
     def list_tables(self) -> list[dict[str, object]]:
         summary: list[dict[str, object]] = []

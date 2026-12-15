@@ -84,3 +84,23 @@
 - insert auto-increments `INTEGER PRIMARY KEY` when the column list omits it.
 - `UPDATE` and `DELETE` reuse the same filter logic and validate through storage before saving.
 - `python -m pytest tests -q` -> 88 passed.
+
+## issue #7 - primary-key indexing (2026-12-15)
+
+### what
+- added `engine/index.py` with `PrimaryKeyIndex` and `IndexManager`.
+- the planner now detects a primary-key equality in `WHERE` and picks an index lookup.
+- the executor uses the index for `SELECT`, `UPDATE` and `DELETE`.
+- `Database` rebuilds indexes at startup and refreshes them after writes.
+- added 12 index tests.
+
+### why
+- equality on the primary key should not scan the whole table.
+- in-memory indexes rebuilt from json stay correct and need no extra files.
+- execution details now show a real access path instead of a hard-coded one.
+
+### how
+- a primary-key equality inside an `AND` chain can use the index; `OR` falls back to a full scan.
+- rows scanned is 1 for an index probe and the table length for a full scan.
+- indexes refresh after create, insert, update and delete.
+- `python -m pytest tests -q` -> 100 passed.

@@ -8,6 +8,7 @@ from engine.ast_nodes import (
     Delete,
     Expression,
     Insert,
+    Literal,
     Logical,
     Not,
     Select,
@@ -26,6 +27,7 @@ class QueryPlan:
     steps: tuple[str, ...]
     access_path: str
     index_used: str | None = None
+    index_value: object | None = None
 
 
 def plan_statement(statement: Statement, storage: Storage) -> QueryPlan:
@@ -47,7 +49,10 @@ def _plan_create_table(statement: CreateTable, storage: Storage) -> QueryPlan:
         raise TableExistsError(statement.table)
 
     validate_schema(
-        [Column(column.name, column.data_type, column.primary_key) for column in statement.columns]
+        [
+            Column(column.name, column.data_type, column.primary_key)
+            for column in statement.columns
+        ]
     )
 
     return QueryPlan(
@@ -113,11 +118,11 @@ def _plan_select(statement: Select, storage: Storage) -> QueryPlan:
     if statement.order_by is not None and statement.order_by.column not in columns:
         raise UnknownColumnError(statement.order_by.column, table.name)
 
-    steps = [
-        "validate statement",
-        f"load table '{table.name}'",
-        "full scan",
-    ]
+    access_path, index_used, index_value, access_step = _plan_access(
+        statement.where, table
+    )
+
+    steps = ["validate statement", f"load table '{table.name}'", access_step]
     if statement.where is not None:
         steps.append("apply filter")
     if statement.order_by is not None:
@@ -131,7 +136,9 @@ def _plan_select(statement: Select, storage: Storage) -> QueryPlan:
         statement=statement,
         table=table,
         steps=tuple(steps),
-        access_path="full scan",
+        access_path=access_path,
+        index_used=index_used,
+        index_value=index_value,
     )
 
 
@@ -151,11 +158,11 @@ def _plan_update(statement: Update, storage: Storage) -> QueryPlan:
     if statement.where is not None:
         _validate_expression(statement.where, table)
 
-    steps = [
-        "validate statement",
-        f"load table '{table.name}'",
-        "full scan",
-    ]
+    access_path, index_used, index_value, access_step = _plan_access(
+        statement.where, table
+    )
+
+    steps = ["validate statement", f"load table '{table.name}'", access_step]
     if statement.where is not None:
         steps.append("apply filter")
     steps.append(f"update {len(statement.assignments)} column(s)")
@@ -164,7 +171,9 @@ def _plan_update(statement: Update, storage: Storage) -> QueryPlan:
         statement=statement,
         table=table,
         steps=tuple(steps),
-        access_path="full scan",
+        access_path=access_path,
+        index_used=index_used,
+        index_value=index_value,
     )
 
 
@@ -174,11 +183,11 @@ def _plan_delete(statement: Delete, storage: Storage) -> QueryPlan:
     if statement.where is not None:
         _validate_expression(statement.where, table)
 
-    steps = [
-        "validate statement",
-        f"load table '{table.name}'",
-        "full scan",
-    ]
+    access_path, index_used, index_value, access_step = _plan_access(
+        statement.where, table
+    )
+
+    steps = ["validate statement", f"load table '{table.name}'", access_step]
     if statement.where is not None:
         steps.append("apply filter")
     steps.append("delete matching rows")
@@ -187,12 +196,52 @@ def _plan_delete(statement: Delete, storage: Storage) -> QueryPlan:
         statement=statement,
         table=table,
         steps=tuple(steps),
-        access_path="full scan",
+        access_path=access_path,
+        index_used=index_used,
+        index_value=index_value,
     )
+
+
+def _plan_access(
+    where: Expression | None, table: Table
+) -> tuple[str, str | None, object | None, str]:
+    if where is not None:
+        primary_key = _primary_key(table)
+        literal = _find_primary_key_literal(where, primary_key.name)
+        if literal is not None:
+            coerce_value(primary_key, literal.value)
+            return (
+                "primary key lookup",
+                f"PRIMARY KEY ({primary_key.name})",
+                literal.value,
+                f"primary key lookup on '{primary_key.name}'",
+            )
+    return ("full scan", None, None, "full scan")
+
+
+def _find_primary_key_literal(
+    expression: Expression, column_name: str
+) -> Literal | None:
+    if isinstance(expression, Comparison):
+        if expression.column == column_name and expression.operator == "=":
+            return expression.value
+        return None
+
+    if isinstance(expression, Logical) and expression.operator == "AND":
+        left = _find_primary_key_literal(expression.left, column_name)
+        if left is not None:
+            return left
+        return _find_primary_key_literal(expression.right, column_name)
+
+    return None
 
 
 def _columns_by_name(table: Table) -> dict[str, Column]:
     return {column.name: column for column in table.columns}
+
+
+def _primary_key(table: Table) -> Column:
+    return next(column for column in table.columns if column.primary_key)
 
 
 def _validate_expression(expression: Expression, table: Table) -> None:

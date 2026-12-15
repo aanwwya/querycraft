@@ -15,6 +15,7 @@ from engine.ast_nodes import (
     Update,
 )
 from engine.errors import SchemaError
+from engine.index import IndexManager
 from engine.planner import QueryPlan
 from engine.storage import Storage, Table
 from engine.types import Column, coerce_value
@@ -38,7 +39,9 @@ class QueryResult:
     execution: ExecutionDetails
 
 
-def execute_plan(plan: QueryPlan, storage: Storage) -> QueryResult:
+def execute_plan(
+    plan: QueryPlan, storage: Storage, indexes: IndexManager
+) -> QueryResult:
     started = time.perf_counter()
     statement = plan.statement
 
@@ -47,11 +50,11 @@ def execute_plan(plan: QueryPlan, storage: Storage) -> QueryResult:
     elif isinstance(statement, Insert):
         outcome = _execute_insert(plan, storage)
     elif isinstance(statement, Select):
-        outcome = _execute_select(plan)
+        outcome = _execute_select(plan, indexes)
     elif isinstance(statement, Update):
-        outcome = _execute_update(plan, storage)
+        outcome = _execute_update(plan, storage, indexes)
     elif isinstance(statement, Delete):
-        outcome = _execute_delete(plan, storage)
+        outcome = _execute_delete(plan, storage, indexes)
     else:
         raise SchemaError("unsupported statement")
 
@@ -76,7 +79,10 @@ def execute_plan(plan: QueryPlan, storage: Storage) -> QueryResult:
 def _execute_create_table(statement: CreateTable, storage: Storage) -> tuple:
     storage.create_table(
         statement.table,
-        [Column(column.name, column.data_type, column.primary_key) for column in statement.columns],
+        [
+            Column(column.name, column.data_type, column.primary_key)
+            for column in statement.columns
+        ],
     )
     return (
         "CREATE",
@@ -104,7 +110,10 @@ def _execute_insert(plan: QueryPlan, storage: Storage) -> tuple:
                 for column, literal in zip(table.columns, values)
             }
         else:
-            row = {name: literal.value for name, literal in zip(statement.columns, values)}
+            row = {
+                name: literal.value
+                for name, literal in zip(statement.columns, values)
+            }
             if primary_key.name not in row:
                 row[primary_key.name] = next_key
                 next_key += 1
@@ -116,14 +125,24 @@ def _execute_insert(plan: QueryPlan, storage: Storage) -> tuple:
     return ("INSERT", [], [], count, f"{count} row(s) inserted", 0)
 
 
-def _execute_select(plan: QueryPlan) -> tuple:
+def _execute_select(plan: QueryPlan, indexes: IndexManager) -> tuple:
     table = _require_table(plan)
     statement = plan.statement
     assert isinstance(statement, Select)
 
     columns = _columns_by_name(table)
-    rows = list(table.rows)
-    rows_scanned = len(rows)
+
+    if plan.access_path == "primary key lookup" and plan.index_value is not None:
+        position = indexes.get(table.name).lookup(plan.index_value)
+        if position is None:
+            rows = []
+            rows_scanned = 0
+        else:
+            rows = [table.rows[position]]
+            rows_scanned = 1
+    else:
+        rows = list(table.rows)
+        rows_scanned = len(rows)
 
     if statement.where is not None:
         rows = [row for row in rows if _matches(statement.where, row, columns)]
@@ -148,16 +167,27 @@ def _execute_select(plan: QueryPlan) -> tuple:
     )
 
 
-def _execute_update(plan: QueryPlan, storage: Storage) -> tuple:
+def _execute_update(
+    plan: QueryPlan, storage: Storage, indexes: IndexManager
+) -> tuple:
     table = _require_table(plan)
     statement = plan.statement
     assert isinstance(statement, Update)
 
     columns = _columns_by_name(table)
-    rows_scanned = len(table.rows)
+
+    if plan.access_path == "primary key lookup" and plan.index_value is not None:
+        position = indexes.get(table.name).lookup(plan.index_value)
+        positions = [] if position is None else [position]
+        rows_scanned = 1 if position is not None else 0
+    else:
+        positions = range(len(table.rows))
+        rows_scanned = len(table.rows)
+
     updated = 0
 
-    for row in table.rows:
+    for position in positions:
+        row = table.rows[position]
         if statement.where is None or _matches(statement.where, row, columns):
             for assignment in statement.assignments:
                 row[assignment.column] = assignment.value.value
@@ -167,21 +197,40 @@ def _execute_update(plan: QueryPlan, storage: Storage) -> tuple:
     return ("UPDATE", [], [], updated, f"{updated} row(s) updated", rows_scanned)
 
 
-def _execute_delete(plan: QueryPlan, storage: Storage) -> tuple:
+def _execute_delete(
+    plan: QueryPlan, storage: Storage, indexes: IndexManager
+) -> tuple:
     table = _require_table(plan)
     statement = plan.statement
     assert isinstance(statement, Delete)
 
-    rows_scanned = len(table.rows)
-
-    if statement.where is None:
-        removed = len(table.rows)
-        table.rows = []
+    if plan.access_path == "primary key lookup" and plan.index_value is not None:
+        position = indexes.get(table.name).lookup(plan.index_value)
+        rows_scanned = 1 if position is not None else 0
+        if position is not None:
+            columns = _columns_by_name(table)
+            row = table.rows[position]
+            if statement.where is None or _matches(statement.where, row, columns):
+                del table.rows[position]
+                removed = 1
+            else:
+                removed = 0
+        else:
+            removed = 0
     else:
-        columns = _columns_by_name(table)
-        kept = [row for row in table.rows if not _matches(statement.where, row, columns)]
-        removed = len(table.rows) - len(kept)
-        table.rows = kept
+        rows_scanned = len(table.rows)
+        if statement.where is None:
+            removed = len(table.rows)
+            table.rows = []
+        else:
+            columns = _columns_by_name(table)
+            kept = [
+                row
+                for row in table.rows
+                if not _matches(statement.where, row, columns)
+            ]
+            removed = len(table.rows) - len(kept)
+            table.rows = kept
 
     storage.save_table(table)
     return ("DELETE", [], [], removed, f"{removed} row(s) deleted", rows_scanned)
