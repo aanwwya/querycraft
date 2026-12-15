@@ -27,7 +27,9 @@ describe("ExplorerSidebar", () => {
       />,
     );
 
-    expect(screen.getByRole("button", { name: "students" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "students" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("3")).toBeInTheDocument();
     expect(screen.queryByText("id")).not.toBeInTheDocument();
   });

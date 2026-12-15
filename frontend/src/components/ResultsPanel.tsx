@@ -91,7 +91,9 @@ function ResultsView({ state }: { state: QueryState }) {
   }
 
   if (state.status === "error") {
-    return <ErrorBanner code={state.error.code} message={state.error.message} />;
+    return (
+      <ErrorBanner code={state.error.code} message={state.error.message} />
+    );
   }
 
   if (state.status === "empty") {

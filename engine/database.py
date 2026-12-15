@@ -63,7 +63,9 @@ class Database:
             "row_count": len(table.rows),
         }
 
-    def get_rows(self, name: str, limit: int = 100, offset: int = 0) -> dict[str, object]:
+    def get_rows(
+        self, name: str, limit: int = 100, offset: int = 0
+    ) -> dict[str, object]:
         table = self._storage.load_table(name)
         rows = table.rows[offset : offset + limit]
         return {

@@ -75,9 +75,7 @@ def test_tables_endpoint(client):
     response = client.get("/api/tables")
 
     assert response.status_code == 200
-    assert response.json() == [
-        {"name": "students", "row_count": 3, "column_count": 4}
-    ]
+    assert response.json() == [{"name": "students", "row_count": 3, "column_count": 4}]
 
 
 def test_schema_endpoint(client):
@@ -111,9 +109,7 @@ def test_rows_endpoint_supports_pagination(client):
 
 
 def test_sql_error_returns_structured_400(client):
-    response = client.post(
-        "/api/query", json={"sql": "SELECT * FROM missing;"}
-    )
+    response = client.post("/api/query", json={"sql": "SELECT * FROM missing;"})
 
     assert response.status_code == 400
     body = response.json()

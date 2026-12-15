@@ -181,3 +181,22 @@
 - screenshots come from `CAPTURE_SCREENSHOTS=1 npm run test:e2e -- e2e/screenshots.spec.ts`.
 - every claim was checked against the parser, planner, executor and api code while writing.
 - the screenshot spec is skipped during normal e2e runs.
+
+## issue #13 - ci, lint, license and release polish (2026-12-15)
+
+### what
+- added `pyproject.toml` ruff config and `requirements-dev.txt`; linted and formatted all python.
+- added eslint 10 flat config and prettier configs with scripts for the frontend.
+- added a github actions workflow that runs backend and frontend checks, including e2e.
+- added the mit license, readme badges and a `v1.0.0` release tag.
+
+### why
+- automated checks keep `main` green and make the repository trustworthy.
+- one formatter per language removes review noise.
+- a license and badges make the repository publish-ready.
+
+### how
+- ruff targets py312 with 88 columns and selects E/F/W/I/UP; the frontend uses eslint + prettier.
+- `react-hooks/set-state-in-effect` is disabled for `App.tsx` because mount-time fetching is intentional.
+- ci runs ruff, pytest, eslint, prettier, vitest, the build and playwright against uvicorn.
+- local verification: ruff clean, 111 pytest, eslint clean, prettier clean, 21 vitest, build and 3 e2e passed.

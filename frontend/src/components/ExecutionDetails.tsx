@@ -34,7 +34,10 @@ export default function ExecutionDetails({ result }: ExecutionDetailsProps) {
     <div className="execution">
       <div className="metric-grid">
         <Metric label="Statement" value={result.statement_type} />
-        <Metric label="Duration" value={`${execution.duration_ms.toFixed(2)} ms`} />
+        <Metric
+          label="Duration"
+          value={`${execution.duration_ms.toFixed(2)} ms`}
+        />
         <Metric label="Rows scanned" value={String(execution.rows_scanned)} />
         <Metric label="Index" value={execution.index_used ?? "Full scan"} />
       </div>

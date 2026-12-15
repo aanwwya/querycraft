@@ -22,11 +22,9 @@ export default function App() {
   const [tablesLoading, setTablesLoading] = useState(true);
   const [tablesError, setTablesError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
+  const [refreshing, setRefreshing] = useState(true);
 
   const loadDatabase = useCallback(async () => {
-    setRefreshing(true);
-
     try {
       await api.health();
       setConnected(true);
@@ -57,6 +55,11 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    void loadDatabase();
+  }, [loadDatabase]);
+
+  const refresh = useCallback(() => {
+    setRefreshing(true);
     void loadDatabase();
   }, [loadDatabase]);
 
@@ -124,7 +127,7 @@ export default function App() {
         connected={connected}
         tableCount={tables.length}
         refreshing={refreshing}
-        onRefresh={() => void loadDatabase()}
+        onRefresh={refresh}
       />
       <div className="workspace-layout">
         <ExplorerSidebar

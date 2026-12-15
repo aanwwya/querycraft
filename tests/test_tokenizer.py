@@ -95,6 +95,7 @@ def test_tokenize_string_with_escaped_quote():
 
     assert tokens[5] == Token("STRING", "'ananya''s book'")
 
+
 def test_invalid_number():
     with pytest.raises(ValueError, match="invalid number"):
         tokenize("SELECT 12.3.4;")

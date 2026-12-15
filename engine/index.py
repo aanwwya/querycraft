@@ -5,13 +5,10 @@ from engine.storage import Storage, Table
 
 class PrimaryKeyIndex:
     def __init__(self, table: Table) -> None:
-        primary_key = next(
-            column for column in table.columns if column.primary_key
-        )
+        primary_key = next(column for column in table.columns if column.primary_key)
         self.column = primary_key.name
         self._positions = {
-            row[primary_key.name]: position
-            for position, row in enumerate(table.rows)
+            row[primary_key.name]: position for position, row in enumerate(table.rows)
         }
 
     def lookup(self, value: object) -> int | None:

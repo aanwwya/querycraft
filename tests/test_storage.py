@@ -267,9 +267,7 @@ def test_invalid_json_is_reported(tmp_path):
 
 def test_malformed_schema_is_reported(tmp_path):
     storage = build_storage(tmp_path)
-    (tmp_path / "broken.json").write_text(
-        json.dumps({"rows": []}), encoding="utf-8"
-    )
+    (tmp_path / "broken.json").write_text(json.dumps({"rows": []}), encoding="utf-8")
 
     with pytest.raises(StorageError, match="malformed"):
         storage.load_table("broken")

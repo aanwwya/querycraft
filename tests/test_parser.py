@@ -77,10 +77,7 @@ def test_parse_select_star():
 
 
 def test_parse_select_with_where_order_and_limit():
-    sql = (
-        "SELECT name, gpa FROM students "
-        "WHERE gpa >= 8.0 ORDER BY gpa DESC LIMIT 10;"
-    )
+    sql = "SELECT name, gpa FROM students WHERE gpa >= 8.0 ORDER BY gpa DESC LIMIT 10;"
 
     expected = Select(
         table="students",

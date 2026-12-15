@@ -1,5 +1,10 @@
 # QueryCraft
 
+[![CI](https://github.com/aanwwya/querycraft/actions/workflows/ci.yml/badge.svg)](https://github.com/aanwwya/querycraft/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![React 18](https://img.shields.io/badge/react-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 A SQL database engine written from scratch in Python, with a FastAPI service and a React + Monaco workbench.
 
 QueryCraft is not a wrapper around SQLite or Postgres. It tokenizes SQL, builds a typed AST, validates and plans the statement, executes it against JSON-backed tables, and reports a real execution plan with timing, rows scanned and index usage.
@@ -159,21 +164,34 @@ Engine errors return HTTP 400:
 
 The REST table endpoints return HTTP 404 for unknown tables.
 
-## Tests
+## Quality checks
 
-Backend:
+Install the development tools once:
 
 ```powershell
+pip install -r requirements-dev.txt
+cd frontend
+npm install
+```
+
+Backend lint, format and tests:
+
+```powershell
+ruff check .
+ruff format --check .
 python -m pytest tests -q
 # 111 passed
 ```
 
-Frontend unit and component tests:
+Frontend lint, format, unit tests and build:
 
 ```powershell
 cd frontend
+npm run lint
+npm run format:check
 npm test
 # 21 passed
+npm run build
 ```
 
 End-to-end tests (Playwright starts uvicorn and a preview build automatically):
@@ -231,3 +249,7 @@ The tradeoffs behind these choices are covered in [docs/ARCHITECTURE.md](docs/AR
 - No negative numeric literals, exponents or date/time types.
 - No authentication, users or multiple databases.
 - `duration_ms` measures executor time only (parsing and planning are excluded), and plan steps are descriptive rather than cost-based.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

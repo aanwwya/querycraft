@@ -111,8 +111,7 @@ def _execute_insert(plan: QueryPlan, storage: Storage) -> tuple:
             }
         else:
             row = {
-                name: literal.value
-                for name, literal in zip(statement.columns, values)
+                name: literal.value for name, literal in zip(statement.columns, values)
             }
             if primary_key.name not in row:
                 row[primary_key.name] = next_key
@@ -167,9 +166,7 @@ def _execute_select(plan: QueryPlan, indexes: IndexManager) -> tuple:
     )
 
 
-def _execute_update(
-    plan: QueryPlan, storage: Storage, indexes: IndexManager
-) -> tuple:
+def _execute_update(plan: QueryPlan, storage: Storage, indexes: IndexManager) -> tuple:
     table = _require_table(plan)
     statement = plan.statement
     assert isinstance(statement, Update)
@@ -197,9 +194,7 @@ def _execute_update(
     return ("UPDATE", [], [], updated, f"{updated} row(s) updated", rows_scanned)
 
 
-def _execute_delete(
-    plan: QueryPlan, storage: Storage, indexes: IndexManager
-) -> tuple:
+def _execute_delete(plan: QueryPlan, storage: Storage, indexes: IndexManager) -> tuple:
     table = _require_table(plan)
     statement = plan.statement
     assert isinstance(statement, Delete)
@@ -225,9 +220,7 @@ def _execute_delete(
         else:
             columns = _columns_by_name(table)
             kept = [
-                row
-                for row in table.rows
-                if not _matches(statement.where, row, columns)
+                row for row in table.rows if not _matches(statement.where, row, columns)
             ]
             removed = len(table.rows) - len(kept)
             table.rows = kept

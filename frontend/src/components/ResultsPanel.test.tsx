@@ -36,8 +36,12 @@ describe("ResultsPanel", () => {
       <ResultsPanel state={{ status: "success", result: selectResult() }} />,
     );
 
-    expect(screen.getByRole("columnheader", { name: "id" })).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "name" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: "id" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("columnheader", { name: "name" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "Ada" })).toBeInTheDocument();
     expect(screen.getByRole("cell", { name: "Grace" })).toBeInTheDocument();
     expect(screen.getByText("2 row(s) returned")).toBeInTheDocument();
@@ -61,7 +65,10 @@ describe("ResultsPanel", () => {
       <ResultsPanel
         state={{
           status: "error",
-          error: { code: "TABLE_NOT_FOUND", message: "table 'x' does not exist" },
+          error: {
+            code: "TABLE_NOT_FOUND",
+            message: "table 'x' does not exist",
+          },
         }}
       />,
     );
