@@ -145,3 +145,21 @@
 - non-select statements refresh the table explorer automatically.
 - `npm run build` -> 152 kB initial js with monaco in a lazy chunk.
 - `npm audit` -> 0 vulnerabilities; `npm run build` (tsc + vite) passes.
+
+## issue #11 - frontend unit and end-to-end tests (2026-12-15)
+
+### what
+- added 21 vitest tests for the api client, explorer, results panel and app flows.
+- added a playwright suite that drives the real ui against a real uvicorn backend.
+- added playwright config with a dedicated e2e data directory and preview server.
+
+### why
+- unit tests pin the http contract and the ui state transitions.
+- e2e proves the proxy, lazy monaco chunk, engine and ui work together.
+- testing the preview build catches bundling problems that the dev server hides.
+
+### how
+- vitest is scoped to `src/**/*.{test,spec}.tsx` so it does not pick up playwright specs.
+- playwright starts uvicorn with `QUERYCRAFT_DATA_DIR` and vite preview on `127.0.0.1`.
+- global setup clears e2e tables without deleting the storage directory the server holds.
+- `npm test` -> 21 passed; `npm run test:e2e` -> 3 passed; `python -m pytest tests -q` -> 111 passed.
