@@ -23,3 +23,22 @@
 - opened PR #3 and squash-merged it with `gh pr merge 3 --squash --delete-branch`.
 - github shares numbering between issues and prs, so the pr took #3 and the issues became #4 to #13; retitled each issue to match its real number.
 - backlog: #4 parser, #5 storage, #6 planner/executor, #7 indexing, #8 api, #9 ui shell, #10 ui integration, #11 frontend tests/e2e, #12 docs, #13 ci.
+
+## issue #4 - sql parser and ast (2026-12-15)
+
+### what
+- added `engine/ast_nodes.py` with typed dataclasses for statements, expressions and literals.
+- added `engine/parser.py` with a recursive-descent parser and a public `parse(sql)` function.
+- extended tokenizer keywords (`ORDER`, `BY`, `ASC`, `DESC`, `LIMIT`, `TRUE`, `FALSE`) and the `*` symbol.
+- added 22 parser and tokenizer tests.
+
+### why
+- the planner and executor need a typed tree instead of loose dicts, so they can be written safely.
+- precedence (`NOT` > `AND` > `OR`) and parentheses belong in one place: the parser.
+- rejecting invalid syntax here keeps the rest of the engine simpler.
+
+### how
+- one `Parser` class walks the token list with small `_expect_*` and `_match_*` helpers.
+- `WHERE` uses `_parse_or -> _parse_and -> _parse_not -> _parse_primary -> _parse_comparison`.
+- literals keep a `kind` (`INTEGER`, `FLOAT`, `TEXT`, `BOOLEAN`) so later type checks are easy.
+- `python -m pytest tests -q` -> 31 passed.

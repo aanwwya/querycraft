@@ -11,6 +11,7 @@ KEYWORDS = {
     "INSERT", "INTO", "VALUES", "UPDATE", "SET",
     "DELETE", "INTEGER", "FLOAT", "TEXT", "BOOLEAN",
     "PRIMARY", "KEY", "AND", "OR", "NOT",
+    "ORDER", "BY", "ASC", "DESC", "LIMIT", "TRUE", "FALSE",
 }
 
 def tokenize(sql: str) -> list[Token]:
@@ -89,7 +90,7 @@ def tokenize(sql: str) -> list[Token]:
             continue
 
         # recognise symbols
-        if sql[position] in ",();":
+        if sql[position] in ",();*":
             tokens.append(Token("SYMBOL", sql[position]))
             position += 1
             continue
