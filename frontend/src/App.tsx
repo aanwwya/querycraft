@@ -46,7 +46,9 @@ export default function App() {
     } catch (error) {
       setConnected(false);
       setTablesError(
-        error instanceof Error ? error.message : "Unable to reach the engine.",
+        error instanceof ApiError
+          ? error.message
+          : "Unable to reach the engine.",
       );
     } finally {
       setTablesLoading(false);
