@@ -163,3 +163,21 @@
 - playwright starts uvicorn with `QUERYCRAFT_DATA_DIR` and vite preview on `127.0.0.1`.
 - global setup clears e2e tables without deleting the storage directory the server holds.
 - `npm test` -> 21 passed; `npm run test:e2e` -> 3 passed; `python -m pytest tests -q` -> 111 passed.
+
+## issue #12 - architecture, sql and usage docs (2026-12-15)
+
+### what
+- added `README.md` with overview, quickstart, sql summary, api, tests and limitations.
+- added `docs/ARCHITECTURE.md` covering modules, lifecycle, storage, indexes, errors, frontend, tradeoffs and tests.
+- added `docs/SQL.md` with the full dialect, auto-increment, index rules, errors and limitations.
+- added app and execution screenshots plus an opt-in capture spec.
+
+### why
+- a reviewer should understand and run the project without reading the source first.
+- the docs state what the engine actually does and where the sharp edges are.
+- screenshots make the workbench visible directly in the repository.
+
+### how
+- screenshots come from `CAPTURE_SCREENSHOTS=1 npm run test:e2e -- e2e/screenshots.spec.ts`.
+- every claim was checked against the parser, planner, executor and api code while writing.
+- the screenshot spec is skipped during normal e2e runs.
