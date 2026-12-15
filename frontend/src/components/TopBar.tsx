@@ -19,7 +19,9 @@ export default function TopBar({
       </div>
 
       <div className="topbar-meta">
-        <span className={`connection ${connected ? "is-online" : "is-offline"}`}>
+        <span
+          className={`connection ${connected ? "is-online" : "is-offline"}`}
+        >
           <span className="connection-dot" />
           {connected ? "engine connected" : "engine offline"}
         </span>

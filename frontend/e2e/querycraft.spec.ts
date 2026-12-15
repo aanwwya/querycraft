@@ -46,9 +46,9 @@ test("creates a table, inserts rows and inspects execution", async ({
   await expect(page.locator(".statusbar")).toContainText("SELECT · 2 rows");
 
   await page.getByRole("tab", { name: "Execution" }).click();
-  await expect(page.locator(".metric", { hasText: "Rows scanned" })).toContainText(
-    "2",
-  );
+  await expect(
+    page.locator(".metric", { hasText: "Rows scanned" }),
+  ).toContainText("2");
   await expect(page.locator(".metric", { hasText: "Index" })).toContainText(
     "Full scan",
   );
@@ -57,7 +57,10 @@ test("creates a table, inserts rows and inspects execution", async ({
 test("uses the primary key index for equality lookups", async ({ page }) => {
   await page.goto("/");
 
-  await run(page, `CREATE TABLE ${indexed} (id INTEGER PRIMARY KEY, name TEXT);`);
+  await run(
+    page,
+    `CREATE TABLE ${indexed} (id INTEGER PRIMARY KEY, name TEXT);`,
+  );
   await expect(page.locator(".write-title")).toHaveText(
     `table '${indexed}' created`,
   );
@@ -76,9 +79,9 @@ test("uses the primary key index for equality lookups", async ({ page }) => {
   await expect(page.locator(".metric", { hasText: "Index" })).toContainText(
     "PRIMARY KEY (id)",
   );
-  await expect(page.locator(".metric", { hasText: "Rows scanned" })).toContainText(
-    "1",
-  );
+  await expect(
+    page.locator(".metric", { hasText: "Rows scanned" }),
+  ).toContainText("1");
 });
 
 test("surfaces engine errors with their code", async ({ page }) => {

@@ -40,9 +40,7 @@ def test_create_table(tmp_path):
     assert result.statement_type == "CREATE"
     assert result.row_count == 0
     assert result.message == "table 'students' created"
-    assert db.list_tables() == [
-        {"name": "students", "row_count": 0, "column_count": 4}
-    ]
+    assert db.list_tables() == [{"name": "students", "row_count": 0, "column_count": 4}]
 
 
 def test_insert_auto_increments_primary_key(tmp_path):
@@ -101,9 +99,9 @@ def test_where_supports_and_or_not(tmp_path):
         "SELECT name FROM students WHERE name = 'rahul' OR name = 'meera';"
     ).rows == [{"name": "rahul"}, {"name": "meera"}]
 
-    assert db.execute(
-        "SELECT name FROM students WHERE NOT active = TRUE;"
-    ).rows == [{"name": "rahul"}]
+    assert db.execute("SELECT name FROM students WHERE NOT active = TRUE;").rows == [
+        {"name": "rahul"}
+    ]
 
 
 def test_order_by_and_limit(tmp_path):
@@ -121,9 +119,9 @@ def test_update_with_where(tmp_path):
 
     assert result.statement_type == "UPDATE"
     assert result.row_count == 1
-    assert db.execute(
-        "SELECT gpa FROM students WHERE name = 'rahul';"
-    ).rows == [{"gpa": 8.0}]
+    assert db.execute("SELECT gpa FROM students WHERE name = 'rahul';").rows == [
+        {"gpa": 8.0}
+    ]
 
 
 def test_update_without_where_updates_all_rows(tmp_path):
@@ -132,9 +130,7 @@ def test_update_without_where_updates_all_rows(tmp_path):
     result = db.execute("UPDATE students SET active = FALSE;")
 
     assert result.row_count == 3
-    assert db.execute(
-        "SELECT name FROM students WHERE active = TRUE;"
-    ).rows == []
+    assert db.execute("SELECT name FROM students WHERE active = TRUE;").rows == []
 
 
 def test_delete_with_where(tmp_path):

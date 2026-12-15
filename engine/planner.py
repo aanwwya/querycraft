@@ -151,7 +151,9 @@ def _plan_update(statement: Update, storage: Storage) -> QueryPlan:
         if assignment.column not in columns:
             raise UnknownColumnError(assignment.column, table.name)
         if assignment.column in assigned:
-            raise SchemaError(f"column '{assignment.column}' is assigned more than once")
+            raise SchemaError(
+                f"column '{assignment.column}' is assigned more than once"
+            )
         assigned.add(assignment.column)
         coerce_value(columns[assignment.column], assignment.value.value)
 

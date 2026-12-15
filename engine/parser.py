@@ -218,7 +218,9 @@ class Parser:
     def _parse_comparison(self) -> Comparison:
         column = self._expect_identifier("column name")
         if self._at_end():
-            raise ParseError("expected a comparison operator but reached the end of the query")
+            raise ParseError(
+                "expected a comparison operator but reached the end of the query"
+            )
         token = self._peek()
         if token.type != "OPERATOR" or token.value not in COMPARISON_OPERATORS:
             raise self._unexpected("expected a comparison operator")

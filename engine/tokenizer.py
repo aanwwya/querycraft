@@ -1,25 +1,49 @@
 import re
 from dataclasses import dataclass
 
+
 @dataclass
 class Token:
     type: str
     value: str
 
+
 KEYWORDS = {
-    "SELECT", "FROM", "WHERE", "CREATE", "TABLE",
-    "INSERT", "INTO", "VALUES", "UPDATE", "SET",
-    "DELETE", "INTEGER", "FLOAT", "TEXT", "BOOLEAN",
-    "PRIMARY", "KEY", "AND", "OR", "NOT",
-    "ORDER", "BY", "ASC", "DESC", "LIMIT", "TRUE", "FALSE",
+    "SELECT",
+    "FROM",
+    "WHERE",
+    "CREATE",
+    "TABLE",
+    "INSERT",
+    "INTO",
+    "VALUES",
+    "UPDATE",
+    "SET",
+    "DELETE",
+    "INTEGER",
+    "FLOAT",
+    "TEXT",
+    "BOOLEAN",
+    "PRIMARY",
+    "KEY",
+    "AND",
+    "OR",
+    "NOT",
+    "ORDER",
+    "BY",
+    "ASC",
+    "DESC",
+    "LIMIT",
+    "TRUE",
+    "FALSE",
 }
+
 
 def tokenize(sql: str) -> list[Token]:
     tokens = []
     position = 0
 
     while position < len(sql):
-
         # skip whitespace
         if sql[position].isspace():
             position += 1
@@ -67,9 +91,7 @@ def tokenize(sql: str) -> list[Token]:
             match = re.match(r"[a-zA-Z_][a-zA-Z0-9_]*", sql[position:])
             value = match.group()
 
-            token_type = (
-                "KEYWORD" if value.upper() in KEYWORDS else "IDENTIFIER"
-            )
+            token_type = "KEYWORD" if value.upper() in KEYWORDS else "IDENTIFIER"
 
             tokens.append(Token(token_type, value))
             position += len(value)
@@ -78,7 +100,8 @@ def tokenize(sql: str) -> list[Token]:
         # recognise operators
         operator = next(
             (
-                op for op in (">=", "<=", "!=", "<>", "=", ">", "<")
+                op
+                for op in (">=", "<=", "!=", "<>", "=", ">", "<")
                 if sql.startswith(op, position)
             ),
             None,

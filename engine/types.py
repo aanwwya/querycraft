@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
 from engine.errors import (
     DuplicatePrimaryKeyError,
@@ -76,7 +76,9 @@ def coerce_value(column: Column, value: object) -> object:
         if isinstance(value, bool) or not isinstance(value, int):
             raise TypeMismatchError(column.name, "INTEGER", value)
         if column.primary_key and value < 1:
-            raise TypeMismatchError(column.name, "a positive INTEGER primary key", value)
+            raise TypeMismatchError(
+                column.name, "a positive INTEGER primary key", value
+            )
         return value
 
     if data_type == "FLOAT":

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Union
 
 
 @dataclass(frozen=True)
@@ -29,7 +28,7 @@ class Not:
     operand: Expression
 
 
-Expression = Union[Comparison, Logical, Not]
+Expression = Comparison | Logical | Not
 
 
 @dataclass(frozen=True)
@@ -86,4 +85,4 @@ class Delete:
     where: Expression | None = None
 
 
-Statement = Union[CreateTable, Insert, Select, Update, Delete]
+Statement = CreateTable | Insert | Select | Update | Delete

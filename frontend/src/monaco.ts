@@ -3,7 +3,9 @@ import * as monaco from "monaco-editor/esm/vs/editor/editor.api";
 import "monaco-editor/esm/vs/basic-languages/sql/sql.contribution";
 import editorWorker from "monaco-editor/esm/vs/editor/editor.worker?worker";
 
-(self as unknown as { MonacoEnvironment: { getWorker: () => Worker } }).MonacoEnvironment = {
+(
+  self as unknown as { MonacoEnvironment: { getWorker: () => Worker } }
+).MonacoEnvironment = {
   getWorker: () => new editorWorker(),
 };
 

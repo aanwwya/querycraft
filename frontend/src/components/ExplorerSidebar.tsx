@@ -36,7 +36,9 @@ export default function ExplorerSidebar({
       </div>
 
       <div className="explorer-body">
-        {loading ? <p className="muted explorer-note">Loading tables...</p> : null}
+        {loading ? (
+          <p className="muted explorer-note">Loading tables...</p>
+        ) : null}
 
         {error ? <p className="error-text">{error}</p> : null}
 

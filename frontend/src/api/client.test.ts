@@ -57,7 +57,10 @@ describe("api client", () => {
       jsonResponse(
         {
           ok: false,
-          error: { code: "TABLE_NOT_FOUND", message: "table 'x' does not exist" },
+          error: {
+            code: "TABLE_NOT_FOUND",
+            message: "table 'x' does not exist",
+          },
         },
         400,
       ),
@@ -89,9 +92,11 @@ describe("api client", () => {
   });
 
   it("encodes table names in the schema path", async () => {
-    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      jsonResponse({ name: "a b", columns: [], row_count: 0 }),
-    );
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        jsonResponse({ name: "a b", columns: [], row_count: 0 }),
+      );
 
     await api.getSchema("a b");
     expect(fetchMock.mock.calls[0][0]).toBe("/api/tables/a%20b");

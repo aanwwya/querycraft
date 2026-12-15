@@ -92,9 +92,7 @@ def test_index_lookup_then_extra_filter(tmp_path):
 def test_or_filter_falls_back_to_full_scan(tmp_path):
     db = seeded_db(tmp_path)
 
-    result = db.execute(
-        "SELECT name FROM students WHERE id = 1 OR name = 'rahul';"
-    )
+    result = db.execute("SELECT name FROM students WHERE id = 1 OR name = 'rahul';")
 
     assert result.execution.index_used is None
     assert result.execution.rows_scanned == 3
@@ -114,9 +112,7 @@ def test_non_primary_key_filter_uses_full_scan(tmp_path):
 def test_index_refreshes_after_insert(tmp_path):
     db = seeded_db(tmp_path)
 
-    db.execute(
-        "INSERT INTO students (name, gpa, active) VALUES ('new', 6.0, FALSE);"
-    )
+    db.execute("INSERT INTO students (name, gpa, active) VALUES ('new', 6.0, FALSE);")
     result = db.execute("SELECT name FROM students WHERE id = 4;")
 
     assert result.rows == [{"name": "new"}]

@@ -115,7 +115,9 @@ describe("App", () => {
         "SELECT * FROM students;",
       ),
     );
-    expect(await screen.findByRole("cell", { name: "Ada" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("cell", { name: "Ada" }),
+    ).toBeInTheDocument();
     expect(mockedApi.listTables).toHaveBeenCalledTimes(1);
   });
 
