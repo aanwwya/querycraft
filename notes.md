@@ -104,3 +104,24 @@
 - rows scanned is 1 for an index probe and the table length for a full scan.
 - indexes refresh after create, insert, update and delete.
 - `python -m pytest tests -q` -> 100 passed.
+
+## issue #8 - fastapi backend (2026-12-15)
+
+### what
+- added `backend/main.py` with query, tables, schema, rows and health endpoints.
+- added `backend/schemas.py` with pydantic request and response models.
+- added `backend/service.py` as a thin wrapper over `Database`.
+- added `requirements.txt`.
+- added 11 api tests.
+
+### why
+- the frontend needs a stable http contract instead of calling the engine directly.
+- structured success and error shapes keep the ui simple.
+- a thin service layer keeps sql logic inside the engine.
+
+### how
+- `POST /api/query` runs sql and returns rows, counts and execution details.
+- `EngineError` maps to http 400 with `{ok: false, error: {code, message}}`.
+- rest endpoints return 404 for unknown tables.
+- cors allows the local vite origins.
+- `python -m pytest tests -q` -> 111 passed.
