@@ -64,3 +64,23 @@
 - identifiers must match `[A-Za-z_][A-Za-z0-9_]*` and be at most 64 characters.
 - a table must have exactly one `INTEGER` primary key.
 - `python -m pytest tests -q` -> 66 passed.
+
+## issue #6 - planner, executor and database facade (2026-12-15)
+
+### what
+- added `engine/planner.py` that validates a statement and builds a `QueryPlan` with steps and an access path.
+- added `engine/executor.py` that runs the plan and returns rows, counts, messages and execution details.
+- added `engine/database.py` as the public facade (`execute`, `list_tables`, `get_schema`, `get_rows`).
+- added `SqlSyntaxError` and `UnknownColumnError`.
+- added 22 executor tests.
+
+### why
+- keeping planning separate from execution makes execution details real and leaves room for indexes.
+- one facade keeps the api and ui away from engine internals.
+- syntax and validation errors become structured engine errors instead of raw exceptions.
+
+### how
+- every read uses a full scan for now; the indexing issue changes this.
+- insert auto-increments `INTEGER PRIMARY KEY` when the column list omits it.
+- `UPDATE` and `DELETE` reuse the same filter logic and validate through storage before saving.
+- `python -m pytest tests -q` -> 88 passed.

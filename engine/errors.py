@@ -8,6 +8,11 @@ class EngineError(Exception):
         self.message = message
 
 
+class SqlSyntaxError(EngineError):
+    def __init__(self, message: str) -> None:
+        super().__init__("SYNTAX_ERROR", message)
+
+
 class TableNotFoundError(EngineError):
     def __init__(self, table: str) -> None:
         super().__init__("TABLE_NOT_FOUND", f"table '{table}' does not exist")
@@ -32,6 +37,14 @@ class InvalidIdentifierError(EngineError):
 class SchemaError(EngineError):
     def __init__(self, message: str) -> None:
         super().__init__("SCHEMA_ERROR", message)
+
+
+class UnknownColumnError(EngineError):
+    def __init__(self, column: str, table: str) -> None:
+        super().__init__(
+            "UNKNOWN_COLUMN",
+            f"column '{column}' does not exist in table '{table}'",
+        )
 
 
 class TypeMismatchError(EngineError):
