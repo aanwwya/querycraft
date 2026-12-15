@@ -125,3 +125,23 @@
 - rest endpoints return 404 for unknown tables.
 - cors allows the local vite origins.
 - `python -m pytest tests -q` -> 111 passed.
+
+## issue #9/#10 - react ui shell and backend integration (2026-12-15)
+
+### what
+- added the vite + typescript + react scaffold with a locally bundled monaco sql editor.
+- added a typed api client, result models and a query state union.
+- added the explorer sidebar, results table, execution details, status bar and error banner.
+- wired run query, refresh, `ctrl+enter` and table selection to the fastapi backend.
+
+### why
+- one typed client keeps http and view concerns apart and gives uniform error handling.
+- an explicit idle/loading/success/empty/error union removes impossible ui states.
+- monaco is lazy-loaded so the first paint does not wait on a 2 MB editor.
+
+### how
+- vite proxies `/api` to `127.0.0.1:8000` for both dev and preview.
+- only the sql language and a local editor worker are imported, not every monaco language.
+- non-select statements refresh the table explorer automatically.
+- `npm run build` -> 152 kB initial js with monaco in a lazy chunk.
+- `npm audit` -> 0 vulnerabilities; `npm run build` (tsc + vite) passes.
