@@ -42,3 +42,25 @@
 - `WHERE` uses `_parse_or -> _parse_and -> _parse_not -> _parse_primary -> _parse_comparison`.
 - literals keep a `kind` (`INTEGER`, `FLOAT`, `TEXT`, `BOOLEAN`) so later type checks are easy.
 - `python -m pytest tests -q` -> 31 passed.
+
+## issue #5 - storage, types and errors (2026-12-15)
+
+### what
+- added `engine/errors.py` with `EngineError(code, message)` and specific errors.
+- added `engine/types.py` with `Column`, identifier and schema validation, value coercion and primary-key checks.
+- added `engine/storage.py` with a `Storage` interface, a `Table` model and a `JsonStorage` implementation.
+- saves are atomic (temporary file plus `os.replace`).
+- added 35 storage tests.
+
+### why
+- one error model keeps the api and ui consistent later.
+- type checks live in one place, so the executor will not duplicate them.
+- the storage interface lets the engine ignore file details and lets tests use temporary folders.
+- atomic writes prevent half-written table files.
+
+### how
+- each table is stored as `data/<table>.json` with `schema` and `rows`.
+- `Table.validate()` checks the schema, normalises row values and rejects duplicate primary keys.
+- identifiers must match `[A-Za-z_][A-Za-z0-9_]*` and be at most 64 characters.
+- a table must have exactly one `INTEGER` primary key.
+- `python -m pytest tests -q` -> 66 passed.
